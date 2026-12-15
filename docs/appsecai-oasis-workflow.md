@@ -38,7 +38,7 @@ flowchart TD
 | 6. Triage | AppSecAI determines which findings are credible vulnerabilities. | Findings have triage outcomes in AppSecAI. |
 | 7. Remediation | AppSecAI generates candidate code changes for eligible findings. | Remediation outcomes are visible in AppSecAI. |
 | 8. Validation | Generated fixes are checked for security, functionality, and quality. | Fixes have validation outcomes. |
-| 9. Candidate PR | The workflow's default `auto_create_prs` input is enabled. | A remediation PR appears in the OASIS fork. |
+| 9. Candidate PR | After findings review, rerun with `auto_create_prs` enabled. | A remediation PR appears in the OASIS fork. |
 | 10. OASIS review | OASIS sync imports the PR and exposes it in the Workspace. | The PR appears as a candidate fix with AppSecAI attribution. |
 | 11. Community decision | Validators review the finding and patch and record a decision. | OASIS vote and consensus state are recorded. |
 | 12. Upstream path | The repository maintainer decides whether and how to submit upstream. | Maintainer decision and upstream state are tracked separately. |
@@ -46,12 +46,13 @@ flowchart TD
 ## First-run controls
 
 The workflow is intentionally manual. It does not run on every push or pull
-request. The first run should use the default `group_cc` mode and leave
-`auto_create_prs` enabled so the OASIS review path can be exercised end to end.
+request. The first run uses the default `group_cc` mode with
+`auto_create_prs` disabled. Inspect the AppSecAI findings, triage outcomes,
+proposed fixes, and validation results before creating community work.
 
-If we need to validate scanning and triage before creating community work, run
-it once with `auto_create_prs` disabled. That produces AppSecAI results without
-creating candidate PRs; it is a diagnostic run, not the OASIS end state.
+Once the findings and fixes are approved for community review, rerun the same
+workflow with `auto_create_prs` enabled. That promotion run delivers the
+validated candidate-fix PRs to the OASIS fork.
 
 The workflow uses OpenGrep to create SARIF. AppSecAI is the triage, remediation,
 and validation layer; it does not replace the SAST scanner.

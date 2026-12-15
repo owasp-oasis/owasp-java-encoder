@@ -12,10 +12,10 @@ on:
           - group_cc
           - individual_cc
       auto_create_prs:
-        description: Create candidate-fix pull requests in this repository
+        description: Create candidate-fix pull requests after findings review
         required: true
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
