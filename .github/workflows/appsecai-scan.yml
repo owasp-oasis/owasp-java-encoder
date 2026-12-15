@@ -1,0 +1,87 @@
+name: AppSecAI Security Analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      processing_mode:
+        description: AppSecAI remediation grouping mode
+        required: true
+        type: choice
+        default: group_cc
+        options:
+          - group_cc
+          - individual_cc
+      auto_create_prs:
+        description: Create candidate-fix pull requests in this repository
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  OPENGREP_VERSION: v1.16.1
+
+jobs:
+  analyze:
+    name: Analyze and remediate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PROCESSING_MODE: ${{ inputs.processing_mode }}
+      AUTO_CREATE_PRS: ${{ inputs.auto_create_prs }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download OpenGrep
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            "https://github.com/opengrep/opengrep/releases/download/${OPENGREP_VERSION}/opengrep_manylinux_x86" \
+            --output opengrep
+          chmod 755 opengrep
+          ./opengrep --version
+
+      - name: Run OpenGrep
+        run: |
+          set +e
+          ./opengrep scan \
+            --sarif \
+            --sarif-output=opengrep-results.sarif \
+            --config auto \
+            .
+          status=$?
+          set -e
+          if [ "$status" -gt 1 ]; then
+            exit "$status"
+          fi
+          test -s opengrep-results.sarif
+
+      - name: Submit findings to AppSecAI
+        id: appsecai
+        uses: AppSecureAI/automation-action@7f1adae29210db4868904fa4bb00a39e2549652f # v1
+        with:
+          file: opengrep-results.sarif
+          processing-mode: ${{ inputs.processing_mode }}
+          update-context: 'true'
+
+      - name: Publish run summary
+        if: always()
+        run: |
+          {
+            echo "### AppSecAI run"
+            echo
+            echo "- Status: `${{ steps.appsecai.outputs.run-status || 'not_created' }}`"
+            echo "- Run complete: `${{ steps.appsecai.outputs.run-complete || 'false' }}`"
+            if [ -n "${{ steps.appsecai.outputs.dashboard-url }}" ]; then
+              echo "- Dashboard: ${{ steps.appsecai.outputs.dashboard-url }}"
+            fi
+            echo "- Candidate PRs requested: `${{ inputs.auto_create_prs }}`"
+          } >> "$GITHUB_STEP_SUMMARY"
