@@ -15,7 +15,6 @@ by pinning an action.
 | `actions/download-artifact` | [v8.0.2](https://github.com/actions/download-artifact/releases/tag/v8.0.2) | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
 | `github/codeql-action` | [v4.39.6](https://github.com/github/codeql-action/releases/tag/v4.39.6) | `819595899d1cfe1cc8699600736abce75d59edb3` |
 | `advanced-security/maven-dependency-submission-action` | [v6.0.1](https://github.com/advanced-security/maven-dependency-submission-action/releases/tag/v6.0.1) | `a64327a7329c9939cf675e458452febe1894a70c` |
-| `AppSecureAI/automation-action` | [v1](https://github.com/AppSecureAI/automation-action/releases/tag/v1) | `7f1adae29210db4868904fa4bb00a39e2549652f` |
 
 CodeQL uses the `init` and `analyze` subactions at the same commit. No other
 external actions or reusable workflows are referenced. Upload/download were
@@ -106,7 +105,6 @@ actions/download-artifact@*
 github/codeql-action/init@*
 github/codeql-action/analyze@*
 advanced-security/maven-dependency-submission-action@*
-AppSecureAI/automation-action@*
 ```
 
 GitHub's full-SHA policy separately enforces the immutable action reference.
